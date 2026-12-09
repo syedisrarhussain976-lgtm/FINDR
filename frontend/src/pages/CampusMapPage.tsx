@@ -485,7 +485,7 @@ export function CampusMapPage() {
           />
 
           <p className="text-[11px] text-slate-500">
-            Tip: Switch between <strong>Google Map</strong>, <strong>Satellite</strong>, and <strong>OpenStreetMap</strong> at top-right of the map. Click any building to set destination, or click anywhere on the map to adjust start ({originLat.toFixed(5)}, {originLng.toFixed(5)}).
+            Tip: Switch between <strong>Google Map</strong>, <strong>Satellite</strong>, and <strong>OpenStreetMap</strong> at bottom-left of the map. Click any building to set destination, or click anywhere on the map to adjust start ({originLat.toFixed(5)}, {originLng.toFixed(5)}).
           </p>
 
           {routeWarning && (
