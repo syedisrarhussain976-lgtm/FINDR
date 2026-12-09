@@ -206,6 +206,9 @@ export function MatchDetailPage() {
               <img
                 src={resolveMediaUrl(item.imagePath)}
                 alt={item.title}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).style.display = "none";
+                }}
                 className="mt-3 h-48 w-full rounded-xl border border-slate-800 object-cover"
               />
             )}

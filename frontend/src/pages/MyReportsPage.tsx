@@ -112,6 +112,9 @@ export function MyReportsPage() {
                   <img
                     src={resolveMediaUrl(r.imagePath)}
                     alt={r.title}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
                     className="h-24 w-24 shrink-0 rounded-xl border border-slate-800 object-cover"
                   />
                 ) : (

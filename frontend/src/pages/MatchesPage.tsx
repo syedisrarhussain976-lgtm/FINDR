@@ -61,6 +61,9 @@ export function MatchesPage() {
                     <img
                       src={resolveMediaUrl(m.lostItem.imagePath)}
                       alt={m.lostItem.title}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                      }}
                       className="hidden h-16 w-16 shrink-0 rounded-xl border border-slate-800 object-cover sm:block"
                     />
                   )}

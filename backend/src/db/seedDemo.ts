@@ -34,7 +34,15 @@ async function createDemoItemPhoto(filename: string, bgColor: { r: number; g: nu
     </svg>
   `;
 
-  await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toFile(filePath);
+  const buf = await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer();
+  fs.writeFileSync(filePath, buf);
+  try {
+    getDb()
+      .prepare(`INSERT OR REPLACE INTO stored_media (relative_key, mime_type, data) VALUES (?, 'image/jpeg', ?)`)
+      .run(`items/${filename}`, buf);
+  } catch {
+    // non-fatal
+  }
   return `/uploads/items/${filename}`;
 }
 

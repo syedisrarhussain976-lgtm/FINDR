@@ -10,6 +10,7 @@ export function AdminMapEditorPage() {
   const [edges, setEdges] = useState<CampusEdge[]>([]);
   const [clickedCoords, setClickedCoords] = useState<[number, number]>(AURORA_PROVISIONAL_CENTER);
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Building form
   const [bName, setBName] = useState("");
@@ -143,14 +144,19 @@ export function AdminMapEditorPage() {
 
   const importGeoJson = async () => {
     if (!geoJsonText.trim()) return;
-    const parsed = JSON.parse(geoJsonText);
-    const res = await apiRequest<{ importedCount: number }>("/admin/campus/geometry", {
-      method: "POST",
-      body: JSON.stringify(parsed),
-    });
-    setNotice(`Imported ${res.importedCount} GeoJSON features as pending survey items.`);
-    setGeoJsonText("");
-    await loadMapData();
+    setError(null);
+    try {
+      const parsed = JSON.parse(geoJsonText);
+      const res = await apiRequest<{ importedCount: number }>("/admin/campus/geometry", {
+        method: "POST",
+        body: JSON.stringify(parsed),
+      });
+      setNotice(`Imported ${res.importedCount} GeoJSON features as pending survey items.`);
+      setGeoJsonText("");
+      await loadMapData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid GeoJSON FeatureCollection.");
+    }
   };
 
   const uploadFloorplan = async (e: React.FormEvent) => {
@@ -199,6 +205,11 @@ export function AdminMapEditorPage() {
       {notice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-200">
           {notice}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200">
+          {error}
         </div>
       )}
 

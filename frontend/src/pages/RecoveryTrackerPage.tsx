@@ -39,6 +39,7 @@ export function RecoveryTrackerPage() {
   const [coords, setCoords] = useState<[number, number]>(AURORA_PROVISIONAL_CENTER);
   const [proposedTime, setProposedTime] = useState(() => new Date(Date.now() + 3600000).toISOString().slice(0, 16));
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = async () => {
     const [mRes, hRes, pRes] = await Promise.all([
@@ -67,30 +68,40 @@ export function RecoveryTrackerPage() {
   const handlePropose = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMatchId) return;
-    await apiRequest(`/matches/${selectedMatchId}/handover`, {
-      method: "POST",
-      body: JSON.stringify({
-        proposedPlaceId: placeId || null,
-        proposedPlaceName: placeName,
-        proposedLat: coords[0],
-        proposedLng: coords[1],
-        proposedTime: new Date(`${proposedTime}:00+05:30`).toISOString(),
-      }),
-    });
-    setNotice("Campus handover point proposed and participant notified.");
-    await loadData();
+    setError(null);
+    try {
+      await apiRequest(`/matches/${selectedMatchId}/handover`, {
+        method: "POST",
+        body: JSON.stringify({
+          proposedPlaceId: placeId || null,
+          proposedPlaceName: placeName,
+          proposedLat: coords[0],
+          proposedLng: coords[1],
+          proposedTime: new Date(`${proposedTime}:00+05:30`).toISOString(),
+        }),
+      });
+      setNotice("Campus handover point proposed and participant notified.");
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not propose handover.");
+    }
   };
 
   const handleAction = async (
     handoverId: string,
     action: "CONFIRM_AVAILABILITY" | "ACCEPT_SCHEDULE" | "CONFIRM_HANDOVER"
   ) => {
-    await apiRequest(`/handover/${handoverId}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ action }),
-    });
-    setNotice(`Recovery workflow updated (${action.replace(/_/g, " ")}).`);
-    await loadData();
+    setError(null);
+    try {
+      await apiRequest(`/handover/${handoverId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ action }),
+      });
+      setNotice(`Recovery workflow updated (${action.replace(/_/g, " ")}).`);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update handover status.");
+    }
   };
 
   return (
@@ -105,6 +116,11 @@ export function RecoveryTrackerPage() {
       {notice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-200">
           {notice}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200">
+          {error}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
   Compass,
@@ -24,6 +24,7 @@ import { AuroraVerifiedBadge, BrandLogo } from "../components/Badges";
 export function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -31,7 +32,7 @@ export function DashboardLayout() {
     apiRequest<{ unreadCount: number }>("/notifications")
       .then((res) => setUnreadCount(res.unreadCount))
       .catch(() => {});
-  }, []);
+  }, [location.pathname]);
 
   const navItems = [
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },

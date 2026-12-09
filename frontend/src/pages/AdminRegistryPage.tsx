@@ -21,10 +21,15 @@ export function AdminRegistryPage() {
     "registration_number,full_name,institutional_email,department,batch_year,eligibility_status\n252U1R1401,Ananya Deshmukh,252u1r1401@aurora.edu.in,CSE,2025,ELIGIBLE"
   );
   const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadRegistry = async () => {
-    const res = await apiRequest<{ students: RegistryStudent[] }>("/admin/student-registry");
-    setStudents(res.students);
+    try {
+      const res = await apiRequest<{ students: RegistryStudent[] }>("/admin/student-registry");
+      setStudents(res.students);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load registry.");
+    }
   };
 
   useEffect(() => {
@@ -33,21 +38,31 @@ export function AdminRegistryPage() {
 
   const handleImport = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await apiRequest<{ imported: number; skipped: number }>("/admin/student-registry/import", {
-      method: "POST",
-      body: JSON.stringify({ csvText }),
-    });
-    setNotice(`Imported ${res.imported} student(s), skipped ${res.skipped}.`);
-    await loadRegistry();
+    setError(null);
+    try {
+      const res = await apiRequest<{ imported: number; skipped: number }>("/admin/student-registry/import", {
+        method: "POST",
+        body: JSON.stringify({ csvText }),
+      });
+      setNotice(`Imported ${res.imported} student(s), skipped ${res.skipped}.`);
+      await loadRegistry();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "CSV import failed.");
+    }
   };
 
   const handleStatusChange = async (id: string, status: string) => {
-    await apiRequest(`/admin/students/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
-    setNotice(`Student status updated to ${status}.`);
-    await loadRegistry();
+    setError(null);
+    try {
+      await apiRequest(`/admin/students/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      setNotice(`Student status updated to ${status}.`);
+      await loadRegistry();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Status update failed.");
+    }
   };
 
   return (
@@ -62,6 +77,11 @@ export function AdminRegistryPage() {
       {notice && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-200">
           {notice}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200">
+          {error}
         </div>
       )}
 

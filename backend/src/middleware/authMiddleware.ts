@@ -14,7 +14,7 @@ declare global {
 
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 120,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many authentication requests. Please wait before trying again." },
