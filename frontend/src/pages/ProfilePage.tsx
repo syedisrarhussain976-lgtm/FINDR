@@ -36,7 +36,7 @@ export function ProfilePage() {
           <div className="rounded-xl bg-slate-950/60 p-4">
             <p className="text-xs text-slate-400">Campus Category / Role</p>
             <p className="mt-1 font-semibold text-white">
-              {user.userCategory || "STUDENT"} ({user.role})
+              {user.role === "ADMIN" ? `${user.userCategory || "STAFF"} (ADMIN)` : user.userCategory || "STUDENT"}
             </p>
           </div>
           <div className="rounded-xl bg-slate-950/60 p-4">

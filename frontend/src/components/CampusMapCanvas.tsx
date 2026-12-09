@@ -94,8 +94,8 @@ export function CampusMapCanvas({
 
   return (
     <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 ${heightClass}`}>
-      {/* Map Style Switcher & Google Maps Link */}
-      <div className="absolute right-3 top-3 z-[1000] flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-950/90 p-1 shadow-lg ring-1 ring-slate-700/80 backdrop-blur-md">
+      {/* Map Style Switcher & Google Maps Link (bottom-left keeps north fields unobstructed) */}
+      <div className="absolute bottom-3 left-3 z-[1000] flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-950/90 p-1 shadow-lg ring-1 ring-slate-700/80 backdrop-blur-md">
         <Layers className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
         {(Object.keys(TILE_CONFIG) as TileLayerMode[]).map((key) => (
           <button
@@ -226,7 +226,28 @@ export function CampusMapCanvas({
                   </p>
                 </div>
               </Popup>
-              <Tooltip permanent direction="top" offset={[0, -8]} className="!border-slate-700 !bg-slate-950/90 !px-1.5 !py-0.5 !text-[10px] !font-semibold !text-slate-100 !shadow">
+              <Tooltip
+                permanent
+                direction={
+                  b.name === "Entrance"
+                    ? "left"
+                    : b.name === "Library"
+                      ? "right"
+                      : b.name.includes("Aurora")
+                        ? "bottom"
+                        : "top"
+                }
+                offset={
+                  b.name === "Entrance"
+                    ? [-8, 0]
+                    : b.name === "Library"
+                      ? [8, 0]
+                      : b.name.includes("Aurora")
+                        ? [0, 8]
+                        : [0, -8]
+                }
+                className="!border-slate-700 !bg-slate-950/90 !px-1.5 !py-0.5 !text-[10px] !font-semibold !text-slate-100 !shadow"
+              >
                 {b.name}
               </Tooltip>
             </CircleMarker>

@@ -169,10 +169,16 @@ export function DashboardOverviewPage() {
 
           {!data?.recommendedMatches.length ? (
             <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center">
-              <p className="text-sm text-slate-400">No active potential matches for your reports yet.</p>
+              <p className="text-sm text-slate-400">No active potential matches for your personal reports yet.</p>
               <p className="mt-1 text-xs text-slate-500">
-                Submit a lost or found item report and FINDR&apos;s agents will investigate automatically.
+                Submit a lost or found item report, or browse all active reports on the shared Campus Board.
               </p>
+              <Link
+                to="/my-reports"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600/20 px-3.5 py-1.5 text-xs font-semibold text-blue-300 ring-1 ring-blue-500/30 hover:bg-blue-600/30"
+              >
+                Browse Campus Reports Board →
+              </Link>
             </div>
           ) : (
             <div className="space-y-3">

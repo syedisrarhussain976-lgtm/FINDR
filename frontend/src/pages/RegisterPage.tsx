@@ -107,7 +107,7 @@ export function RegisterPage() {
 
             <div className="mt-5 rounded-xl border border-blue-500/30 bg-blue-950/35 p-4">
               <p className="text-xs uppercase tracking-wider text-slate-400">Your Campus ID</p>
-              <p className="mt-1 font-mono text-xl font-bold text-blue-300">{createdBanner.accessId}</p>
+              <p className="mt-1 whitespace-nowrap font-mono text-xl font-bold text-blue-300">{createdBanner.accessId}</p>
               <p className="mt-1 text-[11px] text-slate-400">
                 Save this ID to sign in anytime (visitors &amp; staff can also sign in with Name + Category).
               </p>

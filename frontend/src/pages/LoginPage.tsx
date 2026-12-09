@@ -166,12 +166,12 @@ export function LoginPage() {
                     onChange={(e) => setUserCategory(e.target.value as Exclude<UserCategory, "STUDENT">)}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white"
                   >
-                    <option value="VISITOR">Campus Visitor / Guest</option>
+                    <option value="VISITOR">Campus Visitor / Parent / Guest</option>
                     <option value="STAFF">University Staff</option>
                     <option value="FACULTY">Faculty / Professor</option>
-                    <option value="SECURITY">Campus Security</option>
-                    <option value="VENDOR">Cafeteria / Vendor</option>
-                    <option value="OTHER">Other</option>
+                    <option value="SECURITY">Campus Security / Desk</option>
+                    <option value="VENDOR">Cafeteria / Campus Vendor</option>
+                    <option value="OTHER">Other Campus Member</option>
                   </select>
                 </div>
                 <div>

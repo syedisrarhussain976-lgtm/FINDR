@@ -38,7 +38,7 @@ export function DashboardLayout() {
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { to: "/report-lost", label: "Report Lost", icon: SearchCheck },
     { to: "/report-found", label: "Report Found", icon: PlusCircle },
-    { to: "/my-reports", label: "My Reports", icon: FolderKanban },
+    { to: "/my-reports", label: "Campus Reports", icon: FolderKanban },
     { to: "/matches", label: "AI Matches", icon: FileSearch },
     { to: "/campus-map", label: "Campus Map", icon: MapPin },
     { to: "/verification", label: "Verification Centre", icon: ShieldCheck },
