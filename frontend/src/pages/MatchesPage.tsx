@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { StatusBadge } from "../components/Badges";
-import { apiRequest } from "../services/api";
+import { apiRequest, resolveMediaUrl } from "../services/api";
 import type { MatchRecord } from "../types";
 
 export function MatchesPage() {
@@ -56,7 +56,15 @@ export function MatchesPage() {
           {filtered.map((m) => (
             <div key={m.id} className="glass-card rounded-2xl p-5">
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                <div className="space-y-2">
+                <div className="flex items-start gap-4">
+                  {m.lostItem.imagePath && (
+                    <img
+                      src={resolveMediaUrl(m.lostItem.imagePath)}
+                      alt={m.lostItem.title}
+                      className="hidden h-16 w-16 shrink-0 rounded-xl border border-slate-800 object-cover sm:block"
+                    />
+                  )}
+                  <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={m.confidenceTier} />
                     <StatusBadge status={m.matchStatus} />
@@ -73,6 +81,7 @@ export function MatchesPage() {
                     {m.lostItem.title} ↔ {m.foundItem.title}
                   </h2>
                   <p className="text-xs text-slate-400">{m.evidenceExplanation?.summary}</p>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-5">

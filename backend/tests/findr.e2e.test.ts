@@ -197,6 +197,11 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
       assert.equal(lostRes.status, 201);
       createdLostId = lostRes.body.report.id;
       assert.equal(lostRes.body.report.privateAnswer, undefined);
+      assert.ok(lostRes.body.report.imagePath);
+
+      const imgFetch = await request(app).get(lostRes.body.report.imagePath);
+      assert.equal(imgFetch.status, 200);
+      assert.match(imgFetch.headers["content-type"], /^image\/jpeg/);
 
       const foundRes = await request(app)
         .post("/api/reports")

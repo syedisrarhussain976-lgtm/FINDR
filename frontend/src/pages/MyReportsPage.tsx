@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { StatusBadge } from "../components/Badges";
-import { apiRequest } from "../services/api";
+import { apiRequest, resolveMediaUrl } from "../services/api";
 import type { ItemReport } from "../types";
 
 export function MyReportsPage() {
@@ -110,7 +110,7 @@ export function MyReportsPage() {
               <div className="flex gap-4">
                 {r.imagePath ? (
                   <img
-                    src={r.imagePath}
+                    src={resolveMediaUrl(r.imagePath)}
                     alt={r.title}
                     className="h-24 w-24 shrink-0 rounded-xl border border-slate-800 object-cover"
                   />

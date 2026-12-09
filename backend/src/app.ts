@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import { env, getProviderStatus } from "./config/env.js";
 import { getUploadsRoot } from "./db/database.js";
+import { readStoredImageBuffer } from "./services/storageService.js";
 import authRoutes from "./routes/authRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import matchRoutes from "./routes/matchRoutes.js";
@@ -27,8 +28,18 @@ export function createApp() {
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
-  // Serve sanitized uploaded images
-  app.use("/uploads", express.static(getUploadsRoot()));
+  // Serve sanitized uploaded images (from disk or SQLite stored_media fallback)
+  const mediaFallback: express.RequestHandler = (req, res, next) => {
+    const rel = req.path.replace(/^\/+/, "");
+    if (!rel) return next();
+    const buf = readStoredImageBuffer(rel);
+    if (!buf) return next();
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.send(buf);
+  };
+  app.use("/uploads", express.static(getUploadsRoot()), mediaFallback);
+  app.use("/api/uploads", express.static(getUploadsRoot()), mediaFallback);
 
   app.get("/api/health", (_req, res) => {
     res.json({

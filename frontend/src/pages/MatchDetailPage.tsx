@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { StatusBadge } from "../components/Badges";
-import { apiRequest } from "../services/api";
+import { apiRequest, resolveMediaUrl } from "../services/api";
 import type { MatchRecord } from "../types";
 
 interface MatchDetailResponse {
@@ -204,7 +204,7 @@ export function MatchDetailPage() {
             <h3 className="mt-1 text-lg font-bold text-white">{item.title}</h3>
             {item.imagePath && (
               <img
-                src={item.imagePath}
+                src={resolveMediaUrl(item.imagePath)}
                 alt={item.title}
                 className="mt-3 h-48 w-full rounded-xl border border-slate-800 object-cover"
               />

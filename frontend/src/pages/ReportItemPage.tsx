@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { AURORA_PROVISIONAL_CENTER, CampusMapCanvas } from "../components/CampusMapCanvas";
-import { apiRequest } from "../services/api";
+import { apiRequest, resolveMediaUrl } from "../services/api";
 import type { CampusBuilding, CampusPlace, ItemReport } from "../types";
 
 const CATEGORIES = [
@@ -209,6 +209,16 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
           {investigation.error && (
             <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/40 p-3 text-xs text-amber-200">
               {investigation.error}
+            </div>
+          )}
+
+          {report.imagePath && (
+            <div className="mt-5 overflow-hidden rounded-xl border border-slate-800 bg-slate-950/70">
+              <img
+                src={resolveMediaUrl(report.imagePath)}
+                alt={report.title}
+                className="max-h-64 w-full object-contain"
+              />
             </div>
           )}
 

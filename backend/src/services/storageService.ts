@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { env } from "../config/env.js";
-import { getSupabaseAdmin, getUploadsRoot } from "../db/database.js";
+import { getDb, getSupabaseAdmin, getUploadsRoot } from "../db/database.js";
 import { generateUuid } from "../utils/crypto.js";
 
 export interface StoredImageResult {
@@ -71,6 +71,15 @@ export async function processAndStoreItemImage(
   fs.mkdirSync(targetDir, { recursive: true });
   fs.writeFileSync(path.join(targetDir, filename), outputBuffer);
 
+  // Also persist compressed JPEG bytes in SQLite as a fallback for ephemeral filesystems
+  try {
+    getDb()
+      .prepare(`INSERT OR REPLACE INTO stored_media (relative_key, mime_type, data) VALUES (?, ?, ?)`)
+      .run(relativeKey, "image/jpeg", outputBuffer);
+  } catch {
+    // Non-fatal if DB unavailable in unit tests
+  }
+
   return {
     imagePath: `/uploads/${relativeKey}`,
     mimeType: "image/jpeg",
@@ -83,9 +92,17 @@ export async function processAndStoreItemImage(
 
 export function readStoredImageBuffer(imagePath: string): Buffer | null {
   if (!imagePath) return null;
-  const cleanRel = imagePath.replace(/^\/?(api\/)?uploads\//, "");
+  const cleanRel = imagePath.replace(/^\/?(api\/)?uploads\//, "").replace(/^\/+/, "");
   const safePath = path.resolve(getUploadsRoot(), cleanRel);
-  if (!safePath.startsWith(getUploadsRoot())) return null;
-  if (!fs.existsSync(safePath)) return null;
-  return fs.readFileSync(safePath);
+  if (safePath.startsWith(getUploadsRoot()) && fs.existsSync(safePath)) {
+    return fs.readFileSync(safePath);
+  }
+  try {
+    const row = getDb()
+      .prepare(`SELECT data FROM stored_media WHERE relative_key = ?`)
+      .get(cleanRel) as { data: Uint8Array } | undefined;
+    return row ? Buffer.from(row.data) : null;
+  } catch {
+    return null;
+  }
 }

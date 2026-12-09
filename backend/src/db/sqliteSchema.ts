@@ -301,6 +301,13 @@ export function applySqliteSchema(db: DatabaseSync): void {
       metadata TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS stored_media (
+      relative_key TEXT PRIMARY KEY,
+      mime_type TEXT NOT NULL,
+      data BLOB NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Safe additive column migrations for existing local SQLite DB files
