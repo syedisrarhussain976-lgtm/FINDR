@@ -29,9 +29,14 @@ export function DashboardLayout() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    apiRequest<{ unreadCount: number }>("/notifications")
-      .then((res) => setUnreadCount(res.unreadCount))
-      .catch(() => {});
+    const fetchUnread = () => {
+      apiRequest<{ unreadCount: number }>("/notifications")
+        .then((res) => setUnreadCount(res.unreadCount))
+        .catch(() => {});
+    };
+    fetchUnread();
+    window.addEventListener("findr:notifications-updated", fetchUnread);
+    return () => window.removeEventListener("findr:notifications-updated", fetchUnread);
   }, [location.pathname]);
 
   const navItems = [

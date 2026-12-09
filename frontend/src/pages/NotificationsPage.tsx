@@ -29,11 +29,13 @@ export function NotificationsPage() {
   const markRead = async (id: string) => {
     await apiRequest(`/notifications/${id}/read`, { method: "PATCH" });
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n)));
+    window.dispatchEvent(new Event("findr:notifications-updated"));
   };
 
   const markAll = async () => {
     await apiRequest("/notifications/read-all", { method: "PATCH" });
     setNotifications((prev) => prev.map((n) => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
+    window.dispatchEvent(new Event("findr:notifications-updated"));
   };
 
   const visible = unreadOnly ? notifications.filter((n) => !n.read_at) : notifications;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { CheckCircle2, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { StatusBadge } from "../components/Badges";
 import { apiRequest } from "../services/api";
@@ -7,7 +7,6 @@ import type { MatchRecord } from "../types";
 
 export function VerificationCentrePage() {
   const { matchId } = useParams();
-  const navigate = useNavigate();
 
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState(matchId || "");
@@ -105,6 +104,7 @@ export function VerificationCentrePage() {
       setFeedback(res.message);
       setSession((prev) => (prev ? { ...prev, status: res.status } : prev));
       setAnswer("");
+      await loadMatches();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification check failed.");
       // Refresh session to reflect incremented attempt count
@@ -199,18 +199,9 @@ export function VerificationCentrePage() {
                 </div>
 
                 {feedback && (
-                  <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-950/40 p-4 text-xs text-emerald-200">
-                    <span className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      {feedback}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate("/recovery")}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white"
-                    >
-                      Go to Recovery →
-                    </button>
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/40 p-4 text-xs text-emerald-200">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>{feedback}</span>
                   </div>
                 )}
 

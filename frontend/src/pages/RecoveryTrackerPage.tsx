@@ -37,7 +37,9 @@ export function RecoveryTrackerPage() {
   const [placeId, setPlaceId] = useState("");
   const [placeName, setPlaceName] = useState("Central Library (Demo)");
   const [coords, setCoords] = useState<[number, number]>(AURORA_PROVISIONAL_CENTER);
-  const [proposedTime, setProposedTime] = useState(() => new Date(Date.now() + 3600000).toISOString().slice(0, 16));
+  const [proposedTime, setProposedTime] = useState(() =>
+    new Date(Date.now() + 3600000 + 330 * 60000).toISOString().slice(0, 16)
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,10 +50,10 @@ export function RecoveryTrackerPage() {
       apiRequest<{ places: CampusPlace[] }>("/campus/places"),
     ]);
     const ready = mRes.matches.filter((m) =>
-      ["VERIFIED", "HANDOVER_PROPOSED", "HANDOVER_CONFIRMED", "RECOVERED"].includes(m.matchStatus)
+      ["VERIFIED", "HANDOVER_PROPOSED", "HANDOVER_CONFIRMED"].includes(m.matchStatus)
     );
     setVerifiedMatches(ready);
-    if (!selectedMatchId && ready[0]) setSelectedMatchId(ready[0].id);
+    setSelectedMatchId((prev) => (ready.some((m) => m.id === prev) ? prev : ready[0]?.id || ""));
     setHandovers(hRes.handovers);
     setPlaces(pRes.places);
     if (pRes.places[0]) {
