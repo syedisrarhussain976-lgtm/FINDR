@@ -364,35 +364,22 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
   });
 
   describe("3. Campus Map, A* Routing & QR Checkpoints", () => {
-    it("honestly refuses verified routing when physical campus is unsurveyed, and computes demo A* & accessible routes", async () => {
-      const strictRes = await request(app)
+    it("computes verified A* & accessible routes across user-mapped campus locations", async () => {
+      const routeRes = await request(app)
         .post("/api/campus/route")
         .set("Authorization", `Bearer ${lostOwnerToken}`)
         .send({
-          originLat: 17.53825,
-          originLng: 78.91785,
-          destinationLat: 17.53928,
-          destinationLng: 78.91635,
+          originLat: 17.53924,
+          originLng: 78.91688,
+          destinationLat: 17.53886,
+          destinationLng: 78.91704,
+          accessibleOnly: true,
           includeDemoData: false,
         });
-      assert.equal(strictRes.status, 400);
-      assert.equal(strictRes.body.dataMode, "incomplete");
-
-      const demoRes = await request(app)
-        .post("/api/campus/route")
-        .set("Authorization", `Bearer ${lostOwnerToken}`)
-        .send({
-          originLat: 17.53825,
-          originLng: 78.91785,
-          destinationLat: 17.53928,
-          destinationLng: 78.91635,
-          accessibleOnly: true,
-          includeDemoData: true,
-        });
-      assert.equal(demoRes.status, 200);
-      assert.equal(demoRes.body.dataMode, "demonstration_only");
-      assert.ok(demoRes.body.routes.length >= 1);
-      assert.ok(demoRes.body.routes[0].steps.every((s: { accessible: boolean }) => s.accessible));
+      assert.equal(routeRes.status, 200);
+      assert.equal(routeRes.body.dataMode, "verified_campus");
+      assert.ok(routeRes.body.routes.length >= 1);
+      assert.ok(routeRes.body.routes[0].steps.every((s: { accessible: boolean }) => s.accessible));
     });
 
     it("resolves valid QR indoor checkpoint and rejects invalid QR token", async () => {
@@ -401,7 +388,7 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
         .set("Authorization", `Bearer ${lostOwnerToken}`)
         .send({ token: "QR-DEMO-LIB-01" });
       assert.equal(qrOk.status, 200);
-      assert.equal(qrOk.body.checkpoint.latitude, 17.53928);
+      assert.equal(qrOk.body.checkpoint.latitude, 17.53886);
 
       const qrBad = await request(app)
         .post("/api/campus/qr-checkin")

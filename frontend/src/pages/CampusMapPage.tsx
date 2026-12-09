@@ -54,13 +54,11 @@ export function CampusMapPage() {
   const [includeDemoData, setIncludeDemoData] = useState(true);
   const [accessibleOnly, setAccessibleOnly] = useState(false);
 
-  const [originLat, setOriginLat] = useState(17.53825);
-  const [originLng, setOriginLng] = useState(78.91785);
-  const [destLat, setDestLat] = useState<number>(navState.destLat ?? 17.5390768);
-  const [destLng, setDestLng] = useState<number>(navState.destLng ?? 78.9169954);
-  const [destLabel, setDestLabel] = useState<string>(
-    navState.destLabel ?? "Aurora Deemed University, Bhuvanagiri"
-  );
+  const [originLat, setOriginLat] = useState(17.53924);
+  const [originLng, setOriginLng] = useState(78.91688);
+  const [destLat, setDestLat] = useState<number>(navState.destLat ?? 17.53886);
+  const [destLng, setDestLng] = useState<number>(navState.destLng ?? 78.91704);
+  const [destLabel, setDestLabel] = useState<string>(navState.destLabel ?? "Library");
 
   const [routes, setRoutes] = useState<ComputedRoute[]>([]);
   const [selectedRouteIndex, setSelectedRouteIndex] = useState(0);

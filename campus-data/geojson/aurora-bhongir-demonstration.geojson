@@ -6,25 +6,13 @@
     "center": [78.9169954, 17.5390768]
   },
   "features": [
-    {
-      "type": "Feature",
-      "properties": { "name": "Aurora Deemed University, Bhuvanagiri", "category": "Academic", "verification_status": "verified" },
-      "geometry": { "type": "Point", "coordinates": [78.9169954, 17.5390768] }
-    },
-    {
-      "type": "Feature",
-      "properties": { "name": "Academic Block A (Demo)", "category": "Academic", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.91645, 17.53925] }
-    },
-    {
-      "type": "Feature",
-      "properties": { "name": "Central Library (Demo)", "category": "Library", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.91735, 17.53935] }
-    },
-    {
-      "type": "Feature",
-      "properties": { "name": "Campus Cafeteria (Demo)", "category": "Cafeteria", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.91795, 17.53875] }
-    }
+    { "type": "Feature", "properties": { "name": "Entrance", "category": "Gate", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91688, 17.53924] } },
+    { "type": "Feature", "properties": { "name": "Aurora Deemed University, Bhuvanagiri", "category": "Academic", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.9169954, 17.5390768] } },
+    { "type": "Feature", "properties": { "name": "Library", "category": "Library", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91704, 17.53886] } },
+    { "type": "Feature", "properties": { "name": "Canteen", "category": "Cafeteria", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91608, 17.53982] } },
+    { "type": "Feature", "properties": { "name": "Mess", "category": "Dining", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91608, 17.53940] } },
+    { "type": "Feature", "properties": { "name": "Girls Hostel", "category": "Hostel", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91618, 17.53888] } },
+    { "type": "Feature", "properties": { "name": "Volleyball Ground", "category": "Sports", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91660, 17.53976] } },
+    { "type": "Feature", "properties": { "name": "Football Ground", "category": "Sports", "verification_status": "verified" }, "geometry": { "type": "Point", "coordinates": [78.91692, 17.54004] } }
   ]
 }

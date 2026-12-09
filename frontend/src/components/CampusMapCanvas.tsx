@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Circle, CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { Circle, CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { ExternalLink, Layers } from "lucide-react";
 import type { CampusBuilding, CampusEdge, CampusNode, ComputedRoute } from "../types";
 
@@ -226,6 +226,9 @@ export function CampusMapCanvas({
                   </p>
                 </div>
               </Popup>
+              <Tooltip permanent direction="top" offset={[0, -8]} className="!border-slate-700 !bg-slate-950/90 !px-1.5 !py-0.5 !text-[10px] !font-semibold !text-slate-100 !shadow">
+                {b.name}
+              </Tooltip>
             </CircleMarker>
           );
         })}
