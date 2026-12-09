@@ -1,0 +1,59 @@
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import { env, getProviderStatus } from "./config/env.js";
+import { getUploadsRoot } from "./db/database.js";
+import authRoutes from "./routes/authRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
+import matchRoutes from "./routes/matchRoutes.js";
+import recoveryRoutes from "./routes/recoveryRoutes.js";
+import campusRoutes from "./routes/campusRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+
+export function createApp() {
+  const app = express();
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
+  );
+  app.use(
+    cors({
+      origin: env.FRONTEND_URL,
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: "2mb" }));
+  app.use(express.urlencoded({ extended: true }));
+
+  // Serve sanitized uploaded images
+  app.use("/uploads", express.static(getUploadsRoot()));
+
+  app.get("/api/health", (_req, res) => {
+    res.json({
+      status: "ok",
+      service: "FINDR Backend",
+      campus: env.CAMPUS_NAME,
+      providers: getProviderStatus(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use("/api/auth", authRoutes);
+  app.use("/api/reports", reportRoutes);
+  app.use("/api/matches", matchRoutes);
+  app.use("/api", recoveryRoutes);
+  app.use("/api/campus", campusRoutes);
+  app.use("/api/admin", adminRoutes);
+
+  // Global safe error handler (never leaks stack traces in production)
+  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const message = err instanceof Error ? err.message : "Unexpected server error";
+    res.status(500).json({
+      error: env.NODE_ENV === "production" ? "Internal server error" : message,
+    });
+  });
+
+  return app;
+}

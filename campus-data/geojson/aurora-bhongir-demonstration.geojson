@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "campus": "Aurora University, Bhongir Campus",
+    "verification_status": "demonstration_only",
+    "note": "Provisional reference geometry for hackathon routing demonstration only. Not an official physical survey."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Main Gate (Demo)", "category": "Gate", "verification_status": "demonstration_only" },
+      "geometry": { "type": "Point", "coordinates": [78.8892, 17.5091] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Academic Block A (Demo)", "category": "Academic", "verification_status": "demonstration_only" },
+      "geometry": { "type": "Point", "coordinates": [78.8898, 17.5100] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Central Library (Demo)", "category": "Library", "verification_status": "demonstration_only" },
+      "geometry": { "type": "Point", "coordinates": [78.8902, 17.5105] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Campus Cafeteria (Demo)", "category": "Cafeteria", "verification_status": "demonstration_only" },
+      "geometry": { "type": "Point", "coordinates": [78.8908, 17.5099] }
+    }
+  ]
+}

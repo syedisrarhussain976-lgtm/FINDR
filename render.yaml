@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: findr-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata

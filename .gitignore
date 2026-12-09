@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment secrets (NEVER commit .env)
+.env
+backend/.env
+frontend/.env
+*.local
+
+# Build outputs
+backend/dist/
+frontend/dist/
+*.tsbuildinfo
+
+# Local SQLite database & uploaded demo/runtime images
+backend/data/
+backend/uploads/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
