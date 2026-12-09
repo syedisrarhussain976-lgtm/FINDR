@@ -128,6 +128,10 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step < 3) {
+      setStep((s) => s + 1);
+      return;
+    }
     setError(null);
     setSubmitting(true);
 
@@ -567,8 +571,12 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
 
           {step < 3 ? (
             <button
+              key="next-step-btn"
               type="button"
-              onClick={() => setStep((s) => s + 1)}
+              onClick={(e) => {
+                e.preventDefault();
+                setStep((s) => s + 1);
+              }}
               disabled={step === 1 && (!title.trim() || description.trim().length < 6)}
               className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
             >
@@ -577,6 +585,7 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
             </button>
           ) : (
             <button
+              key="submit-report-btn"
               type="submit"
               disabled={submitting}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
