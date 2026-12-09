@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FINDR — Complete Website &amp; Feature User Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 16mm 15mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Inter, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.52;
+      font-size: 10.5pt;
+      margin: 0;
+    }
+    .cover {
+      background: linear-gradient(135deg, #070b14 0%, #111c3a 60%, #1e1b4b 100%);
+      color: #f8fafc;
+      padding: 28px 30px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .cover h1 {
+      margin: 0 0 6px 0;
+      font-size: 24pt;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .cover p.subtitle {
+      margin: 0 0 16px 0;
+      font-size: 11pt;
+      color: #cbd5e1;
+    }
+    .meta-grid {
+      display: table;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+      margin: 0 -8px;
+    }
+    .meta-cell {
+      display: table-cell;
+      width: 33.33%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 8.5pt;
+    }
+    .meta-cell strong {
+      display: block;
+      color: #93c5fd;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    h2 {
+      color: #1e3a8a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 13.5pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #0f172a;
+      margin-top: 13px;
+      margin-bottom: 4px;
+      font-size: 11pt;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 8px 0; }
+    ul, ol { margin: 4px 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9pt;
+    }
+    .box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0 12px 0;
+      page-break-inside: avoid;
+      font-size: 9.8pt;
+    }
+    .box-blue {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+    }
+    .box-amber {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+    }
+    .box-green {
+      background: #ecfdf5;
+      border-left: 4px solid #059669;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .page-break { page-break-before: always; }
+    .feature-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+    }
+    .feature-title {
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+      font-size: 10.5pt;
+    }
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 8.5pt;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cover">
+    <div class="cover-badge">Aurora Deemed University • Bhuvanagiri (Bhongir Campus)</div>
+    <h1>FINDR — The Lost &amp; Found Detective</h1>
+    <p class="subtitle">Complete User Guide, System Architecture Explained Simply &amp; Hackathon Demo Walkthrough</p>
+    <div class="meta-grid">
+      <div class="meta-cell">
+        <strong>Live Website (Frontend)</strong>
+        https://findr-beryl.vercel.app
+      </div>
+      <div class="meta-cell">
+        <strong>Live API Server (Backend)</strong>
+        https://findr-backend-99f4.onrender.com
+      </div>
+      <div class="meta-cell">
+        <strong>GitHub Repository</strong>
+        github.com/syedisrarhussain976-lgtm/FINDR
+      </div>
+    </div>
+  </div>
+
+  <h2>1. How FINDR Works (In Simple Everyday English)</h2>
+  <p>A modern web app has two parts working together behind the scenes:</p>
+  <ul>
+    <li><strong>1. The Website Screen (Frontend on Vercel — <code>findr-beryl.vercel.app</code>):</strong> Everything you see and click in your browser (buttons, forms, photos, maps).</li>
+    <li><strong>2. The Brain &amp; Storage (Backend on Render — <code>findr-backend-99f4.onrender.com</code>):</strong> The server that saves user accounts, stores Lost &amp; Found reports, protects private verification answers, runs the 6 AI agents, and calculates campus walking routes.</li>
+  </ul>
+
+  <div class="box box-blue">
+    <strong>Why are reports sometimes different on Dashboard vs Campus Reports?</strong><br />
+    • <strong>Overview (<code>/dashboard</code>)</strong> shows <em>personal</em> counts for whoever is currently signed in.<br />
+    • <strong>Campus Reports → Campus Board (<code>/my-reports</code>)</strong> shows <em>all</em> active and recovered Lost &amp; Found items across the entire campus for every user (Student, Visitor, Staff, and Admin).
+  </div>
+
+  <div class="box box-amber">
+    <strong>Understanding Two Common Notices on the Live Site:</strong><br />
+    1. <strong>Orange "AI Notice: GEMINI_API_KEY is not set":</strong> This is <em>not</em> an error. It tells you that the Google Gemini API key has not been added to Render yet, so FINDR automatically uses its built-in pixel color + smart synonym fallback. Once you add <code>GEMINI_API_KEY</code> in Render Environment settings, it switches to live Gemini AI.<br />
+    2. <strong>Render Free Tier Storage:</strong> On Render's $0 Free plan, whenever the backend server restarts or redeploys, its temporary disk resets back to the 2 starter <code>[DEMO]</code> items. Updating the frontend (Vercel) does <em>not</em> wipe backend data.
+  </div>
+
+  <h2>2. Accounts, Registration &amp; Signing In</h2>
+  <p>FINDR supports both <strong>Aurora University Students</strong> and <strong>Campus Visitors / Staff / Faculty / Others</strong>:</p>
+
+  <h3>Option A — Creating a Student Account</h3>
+  <ol>
+    <li>Open <code>https://findr-beryl.vercel.app/register</code> and select <strong>Student ID</strong>.</li>
+    <li>Enter a university-format Registration Number (example: <code>252U1R1505</code> — format: digits + <code>U</code> + digit + letter + 4 digits). A green <code>Valid Aurora Format</code> check appears.</li>
+    <li>Enter your <strong>Full Name</strong>, optional <strong>Email</strong>, and <strong>Password</strong> (minimum 8 characters), then click <strong>Create Student ID &amp; Set Password</strong>.</li>
+  </ol>
+
+  <h3>Option B — Creating a Visitor / Staff / Faculty / Other Account</h3>
+  <ol>
+    <li>On <code>/register</code>, switch to <strong>Visitor / Staff / Other</strong>.</li>
+    <li>Pick your <strong>Campus Category</strong> (<em>Campus Visitor / Parent / Guest</em>, <em>University Staff</em>, <em>Faculty / Professor</em>, <em>Campus Security / Desk</em>, <em>Cafeteria / Campus Vendor</em>, or <em>Other</em>).</li>
+    <li>Enter your <strong>Full Name</strong> and <strong>Password</strong>. FINDR generates a unique Campus Access ID (such as <code>VIS-XXXXXX</code> or <code>STF-XXXXXX</code>) and signs you in immediately.</li>
+    <li>Next time you sign in on <code>/login</code>, use either your Campus Access ID OR the <strong>Visitor / Staff Name</strong> tab with your Category + Name + Password.</li>
+  </ol>
+
+  <h3>Pre-Seeded Accounts (Available Anytime on <code>/login</code>)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Role / Label</th>
+        <th>ID / Reg Number</th>
+        <th>Password</th>
+        <th>What It Demonstrates</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Lost Owner</strong> (Syed Israr Huusain)</td>
+        <td><code>252U1R1235</code></td>
+        <td><code>AuroraStudent@2026</code></td>
+        <td>Owns <em>Black Leather Wallet [DEMO]</em>; answer to secret question is <code>metro card</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Finder Student</strong> (Priya Reddy)</td>
+        <td><code>252U1R1248</code></td>
+        <td><code>AuroraStudent@2026</code></td>
+        <td>Submitted <em>Dark Bi-Fold Purse / Wallet [DEMO]</em>; confirms handover availability.</td>
+      </tr>
+      <tr>
+        <td><strong>Campus Admin</strong> (Dr. Kavitha Rao)</td>
+        <td><code>252U1R0001</code></td>
+        <td><code>AuroraAdmin@2026</code></td>
+        <td>Full access to Admin Console, Student Registry CSV import, Map Editor, and Demo Reset.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>3. Complete Feature-by-Feature Guide</h2>
+
+  <div class="feature-card">
+    <div class="feature-title">1. Overview Dashboard (<code>/dashboard</code>)</div>
+    <p>Displays your live personal statistics (Lost Reports, Found Reports, Active AI Matches, Pending Verification, Recovered Belongings), Quick Report Lost/Found buttons, Recommended Matches, Recent Notifications, and the real-time Autonomous Agent Execution Log.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">2. Report Lost Item (<code>/report-lost</code>) — 3-Step Guided Wizard</div>
+    <ul>
+      <li><strong>Step 1 (Item &amp; Photo):</strong> Enter Title, Category, Description, Primary/Secondary Colours, Brand, Distinctive Marks, and upload a photo (EXIF GPS is stripped automatically for privacy).</li>
+      <li><strong>Step 2 (Time &amp; Map Location):</strong> Confirm date/time (IST), choose a campus location (e.g. <em>Library</em>, <em>Canteen</em>, <em>Mess</em>, <em>Girls Hostel</em>, <em>Volleyball Ground</em>, <em>Football Ground</em>, <em>Entrance</em>), click the map pin, or click <strong>Use My Real-Time GPS</strong>.</li>
+      <li><strong>Step 3 (Private Ownership Secret):</strong> Enter a secret question (e.g. <em>"What sticker is on the inner flap?"</em>) and secret answer. The answer is salted and scrypt-hashed—never shown publicly or sent to AI.</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">3. Report Found Item (<code>/report-found</code>)</div>
+    <p>Follows the same 3 steps (without private secret) and lets the finder confirm whether they still hold the item. Submitting automatically triggers the 6-agent matching investigation.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">4. Campus Reports &amp; My Submissions (<code>/my-reports</code>)</div>
+    <ul>
+      <li><strong>Campus Board Tab:</strong> View every active and recovered Lost &amp; Found item submitted across the campus with photos, status badges, and quick action buttons (<em>I Found This</em> / <em>Claim / Report Lost</em>).</li>
+      <li><strong>My Reports Tab:</strong> Manage your own items—click <strong>Re-run AI</strong>, <strong>Correct AI Attributes</strong> (edit object type/colour/brand), or <strong>Delete</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">5. AI Matches &amp; Explainable Evidence (<code>/matches</code> &amp; <code>/matches/:id</code>)</div>
+    <p>FINDR only compares <strong>LOST ↔ FOUND</strong> pairs and ranks them using four weighted signals:</p>
+    <ul>
+      <li><strong>Visual Similarity (35%)</strong> • <strong>Semantic Description (30%)</strong> • <strong>Campus Location (20%)</strong> • <strong>Timestamp Compatibility (15%)</strong>.</li>
+      <li>If no photo exists on either item, visual weight is excluded and the remaining weights automatically renormalize to 100%. Contradictory categories/times reduce scores and appear under <strong>Conflicting Signals</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">6. Ownership Verification Centre (<code>/verification</code>)</div>
+    <p>Only the Lost Item Owner can click <strong>Claim &amp; Verify Ownership</strong>. Answering the private question correctly unlocks handover. Three incorrect attempts escalate the case to <strong>Admin Review</strong> to prevent false claims.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">7. Recovery Tracker &amp; Handover (<code>/recovery</code>)</div>
+    <p>Once verified, participants propose a campus meeting spot and time (IST), click <strong>Navigate Here</strong> to open the campus map route, confirm availability (Finder), and both parties click <strong>Confirm Handover Completed</strong> to mark the item <code>RECOVERED</code>.</p>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">8. Aurora Campus Map, Real-Time GPS &amp; QR Checkpoints (<code>/campus-map</code>)</div>
+    <ul>
+      <li><strong>Real-Time Campus View:</strong> Centered on Aurora Deemed University, Bhuvanagiri (<code>17.5390768, 78.9169954</code>) with <strong>Google Map</strong>, <strong>Satellite</strong>, and <strong>OpenStreetMap</strong> layer switcher.</li>
+      <li><strong>Mapped Locations:</strong> Entrance, Library, Mess, Canteen, Girls Hostel, Volleyball Ground, and Football Ground.</li>
+      <li><strong>A* Walking Navigation:</strong> Computes Shortest, Accessible (step-free, avoids stairs), and Alternative walking routes with turn-by-turn steps and distance/time estimates.</li>
+      <li><strong>Live GPS &amp; Indoor QR Fallback:</strong> Click <strong>Fetch Live Location</strong> or <strong>Track Live GPS</strong> for live position &amp; deviation recalculation (&gt;35m off route). Indoors, enter a QR checkpoint code (<code>QR-DEMO-LIB-01</code> or <code>QR-DEMO-CAFE-01</code>) to snap your position.</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-title">9. Administrator Console (<code>/admin</code>, <code>/admin/registry</code>, <code>/admin/map-editor</code>)</div>
+    <p>Restricted to Admin accounts (<code>252U1R0001</code>): view campus analytics, approve/reject escalated verification claims, inspect security audit logs, import Student Registry CSVs, activate/suspend/revoke accounts, digitize buildings/paths/floor plans/GeoJSON, and click <strong>Reset Demo Data</strong> before a presentation.</p>
+  </div>
+
+  <h2>4. Quick 5-Minute Live Demo Script for Judges</h2>
+  <div class="box box-green">
+    <ol>
+      <li>Open <strong><code>https://findr-beryl.vercel.app/login</code></strong> → click <strong>Lost Owner</strong> (<code>252U1R1235</code>) → Sign In.</li>
+      <li>Show <strong>Overview Dashboard</strong> stats &amp; click <strong>Black Leather Wallet [DEMO] ↔ Dark Bi-Fold Purse / Wallet [DEMO] (90% HIGH)</strong>.</li>
+      <li>Show the 4-signal explainable breakdown → click <strong>Claim &amp; Verify Ownership</strong> → enter <code>metro card</code> → passes!</li>
+      <li>Open <strong>Recovery Tracker</strong> → propose handover at <strong>Library</strong> → click <strong>Navigate Here</strong> to show turn-by-turn A* campus directions on the Aurora Bhuvanagiri map.</li>
+      <li>Sign out → sign in as <strong>Finder Student</strong> (<code>252U1R1248</code>) → <strong>Recovery Tracker</strong> → confirm availability &amp; handover → sign back in as <strong>Lost Owner</strong> → confirm handover → item becomes <strong>RECOVERED</strong>!</li>
+    </ol>
+  </div>
+
+  <div class="footer-note">
+    FINDR — The Lost &amp; Found Detective • Aurora Deemed University, Bhuvanagiri (Bhongir Campus), Telangana, India
+  </div>
+</body>
+</html>
