@@ -1,11 +1,35 @@
 import { useEffect, useState } from "react";
 import { Circle, CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { ExternalLink, Layers } from "lucide-react";
 import type { CampusBuilding, CampusEdge, CampusNode, ComputedRoute } from "../types";
 
 export const AURORA_PROVISIONAL_CENTER: [number, number] = [
-  Number(import.meta.env.VITE_CAMPUS_CENTER_LAT || 17.51),
-  Number(import.meta.env.VITE_CAMPUS_CENTER_LNG || 78.89),
+  Number(import.meta.env.VITE_CAMPUS_CENTER_LAT || 17.5390768),
+  Number(import.meta.env.VITE_CAMPUS_CENTER_LNG || 78.9169954),
 ];
+
+export const AURORA_GOOGLE_MAPS_URL =
+  "https://www.google.com/maps/@17.5390768,78.9169954,17.6z?entry=ttu";
+
+type TileLayerMode = "google_map" | "google_satellite" | "osm";
+
+const TILE_CONFIG: Record<TileLayerMode, { label: string; url: string; attribution: string }> = {
+  google_map: {
+    label: "Google Map",
+    url: "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+    attribution: "Map data &copy; Google",
+  },
+  google_satellite: {
+    label: "Satellite",
+    url: "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+    attribution: "Imagery &copy; Google",
+  },
+  osm: {
+    label: "OpenStreetMap",
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  },
+};
 
 function RecenterController({ center, zoom }: { center?: [number, number]; zoom?: number }) {
   const map = useMap();
@@ -44,7 +68,7 @@ interface CampusMapCanvasProps {
 export function CampusMapCanvas({
   heightClass = "h-[420px]",
   center = AURORA_PROVISIONAL_CENTER,
-  zoom = 17,
+  zoom = 18,
   buildings = [],
   nodes = [],
   edges = [],
@@ -55,6 +79,7 @@ export function CampusMapCanvas({
   onNodeClick,
   onBuildingClick,
 }: CampusMapCanvasProps) {
+  const [tileMode, setTileMode] = useState<TileLayerMode>("google_map");
   const [tileError, setTileError] = useState(false);
   const nodeLookup = new Map(nodes.map((n) => [n.id, n]));
 
@@ -63,20 +88,55 @@ export function CampusMapCanvas({
       ? "#10b981"
       : activeRoute?.routeType === "ALTERNATIVE"
         ? "#a855f7"
-        : "#3b82f6";
+        : "#2563eb";
+
+  const activeTile = TILE_CONFIG[tileMode];
 
   return (
     <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 ${heightClass}`}>
+      {/* Map Style Switcher & Google Maps Link */}
+      <div className="absolute right-3 top-3 z-[1000] flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-950/90 p-1 shadow-lg ring-1 ring-slate-700/80 backdrop-blur-md">
+        <Layers className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
+        {(Object.keys(TILE_CONFIG) as TileLayerMode[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => {
+              setTileError(false);
+              setTileMode(key);
+            }}
+            className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
+              tileMode === key
+                ? "bg-blue-600 text-white"
+                : "text-slate-300 hover:bg-slate-800 hover:text-white"
+            }`}
+          >
+            {TILE_CONFIG[key].label}
+          </button>
+        ))}
+        <a
+          href={AURORA_GOOGLE_MAPS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-blue-300 hover:text-blue-200"
+          title="Open Aurora Deemed University, Bhuvanagiri in Google Maps"
+        >
+          Google Maps
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
+
       {tileError && (
         <div className="absolute left-3 top-3 z-[1000] rounded-lg bg-amber-950/90 px-3 py-1.5 text-xs text-amber-200 ring-1 ring-amber-500/40">
-          Map tiles failed to load (offline or provider throttled). Campus vector layers remain active.
+          Tile provider unreachable; switch layer or check network. Vector overlays remain active.
         </div>
       )}
 
       <MapContainer center={center} zoom={zoom} className="h-full w-full" scrollWheelZoom>
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          key={tileMode}
+          attribution={activeTile.attribution}
+          url={activeTile.url}
           eventHandlers={{
             tileerror: () => setTileError(true),
           }}
@@ -109,7 +169,7 @@ export function CampusMapCanvas({
               pathOptions={{
                 color,
                 weight: edge.restricted || edge.temporarily_closed ? 2 : 3,
-                opacity: edge.restricted || edge.temporarily_closed ? 0.55 : 0.7,
+                opacity: edge.restricted || edge.temporarily_closed ? 0.55 : 0.75,
                 dashArray: edge.verification_status === "verified" ? undefined : "6 6",
               }}
             >
@@ -150,7 +210,7 @@ export function CampusMapCanvas({
               pathOptions={{
                 color: isVerified ? "#10b981" : b.verification_status === "pending" ? "#f59e0b" : "#8b5cf6",
                 fillColor: isVerified ? "#059669" : b.verification_status === "pending" ? "#d97706" : "#6d28d9",
-                fillOpacity: 0.85,
+                fillOpacity: 0.88,
                 weight: 2,
               }}
               eventHandlers={{
@@ -213,7 +273,7 @@ export function CampusMapCanvas({
             <Circle
               center={[liveGpsPosition.lat, liveGpsPosition.lng]}
               radius={Math.min(liveGpsPosition.accuracy, 150)}
-              pathOptions={{ color: "#3b82f6", fillColor: "#3b82f6", fillOpacity: 0.14, weight: 1 }}
+              pathOptions={{ color: "#3b82f6", fillColor: "#3b82f6", fillOpacity: 0.16, weight: 1.5 }}
             />
             <CircleMarker
               center={[liveGpsPosition.lat, liveGpsPosition.lng]}
@@ -221,7 +281,7 @@ export function CampusMapCanvas({
               pathOptions={{ color: "#ffffff", fillColor: "#2563eb", fillOpacity: 1, weight: 3 }}
             >
               <Popup>
-                Your Live Position (±{Math.round(liveGpsPosition.accuracy)}m)
+                Your Real-Time Location (±{Math.round(liveGpsPosition.accuracy)}m)
               </Popup>
             </CircleMarker>
           </>

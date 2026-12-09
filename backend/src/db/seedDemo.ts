@@ -62,7 +62,7 @@ async function seedFullPlatform(opts: { resetDemoOnly: boolean }): Promise<void>
   // 1. Seed Aurora University Bhongir Campus (provisional coordinates, boundary_verified = 0)
   db.prepare(
     `INSERT OR IGNORE INTO campuses (id, code, name, city, district, state, country, pin_code, center_lat, center_lng, boundary_verified, reg_number_pattern, timezone)
-     VALUES (?, 'AURORA_BHONGIR', 'Aurora University, Bhongir Campus', 'Bhongir', 'Yadadri Bhuvanagiri', 'Telangana', 'India', '508116', 17.5100, 78.8900, 0, '^\\d{2,3}U\\d[A-Z]\\d{4}$', 'Asia/Kolkata')`
+     VALUES (?, 'AURORA_BHONGIR', 'Aurora Deemed University, Bhuvanagiri (Bhongir Campus)', 'Bhongir', 'Yadadri Bhuvanagiri', 'Telangana', 'India', '508116', 17.5390768, 78.9169954, 1, '^\\d{2,3}U\\d[A-Z]\\d{4}$', 'Asia/Kolkata')`
   ).run(AURORA_CAMPUS_ID);
 
   // 2. Official Student Registry Seed Entries
@@ -214,39 +214,44 @@ async function seedFullPlatform(opts: { resetDemoOnly: boolean }): Promise<void>
     }
   }
 
-  // 3. Seed Provisional Reference Place & Clearly Labelled Demonstration Campus Graph
+  // 3. Seed Official Google Maps Reference Building + Clearly Labelled Demonstration Campus Graph
   const demoBuildings = [
-    { id: "44444444-4444-4444-8444-444444444001", name: "Main Gate (Demo)", code: "GATE-1", cat: "Gate", lat: 17.5091, lng: 78.8892 },
-    { id: "44444444-4444-4444-8444-444444444002", name: "Academic Block A (Demo)", code: "BLK-A", cat: "Academic", lat: 17.5100, lng: 78.8898 },
-    { id: "44444444-4444-4444-8444-444444444003", name: "Central Library (Demo)", code: "LIB", cat: "Library", lat: 17.5105, lng: 78.8902 },
-    { id: "44444444-4444-4444-8444-444444444004", name: "Campus Cafeteria (Demo)", code: "CAFE", cat: "Cafeteria", lat: 17.5099, lng: 78.8908 },
-    { id: "44444444-4444-4444-8444-444444444005", name: "Innovation & AI Labs (Demo)", code: "LABS", cat: "Laboratory", lat: 17.5107, lng: 78.8894 },
-    { id: "44444444-4444-4444-8444-444444444006", name: "Student Hostel & Health Bay (Demo)", code: "HOSTEL", cat: "Hostel", lat: 17.5112, lng: 78.8907 },
+    { id: "44444444-4444-4444-8444-444444444001", name: "AEC College Rte Entry (Demo)", code: "GATE-1", cat: "Gate", lat: 17.53825, lng: 78.91785, verified: 0 },
+    { id: "44444444-4444-4444-8444-444444444002", name: "Aurora Deemed University, Bhuvanagiri", code: "MAIN", cat: "Academic", lat: 17.5390768, lng: 78.9169954, verified: 1 },
+    { id: "44444444-4444-4444-8444-444444444003", name: "Central Library Wing (Demo)", code: "LIB", cat: "Library", lat: 17.53928, lng: 78.91635, verified: 0 },
+    { id: "44444444-4444-4444-8444-444444444004", name: "Campus Cafeteria & Quad (Demo)", code: "CAFE", cat: "Cafeteria", lat: 17.53915, lng: 78.91765, verified: 0 },
+    { id: "44444444-4444-4444-8444-444444444005", name: "North Campus Road / Labs (Demo)", code: "LABS", cat: "Laboratory", lat: 17.53965, lng: 78.91775, verified: 0 },
+    { id: "44444444-4444-4444-8444-444444444006", name: "Aroura College Trail Way (Demo)", code: "TRAIL", cat: "Pathway", lat: 17.53835, lng: 78.91675, verified: 0 },
   ];
 
   for (const b of demoBuildings) {
+    const status = b.verified ? "verified" : "demonstration_only";
+    const source = b.verified ? "google_maps_reference" : "demonstration_only";
+    const desc = b.verified
+      ? "Aurora Deemed University, Bhuvanagiri official Google Maps reference location (17.5390768, 78.9169954)."
+      : "Demonstration-only campus node aligned to Aurora Bhuvanagiri coordinates pending physical GPS walk survey.";
     db.prepare(
       `INSERT OR IGNORE INTO campus_buildings
          (id, campus_id, name, code, category, description, center_lat, center_lng, data_source, verification_status, verified, active)
-       VALUES (?, ?, ?, ?, ?, 'Demonstration-only campus node pending official Aurora Bhongir physical GPS survey.', ?, ?, 'demonstration_only', 'demonstration_only', 0, 1)`
-    ).run(b.id, AURORA_CAMPUS_ID, b.name, b.code, b.cat, b.lat, b.lng);
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+    ).run(b.id, AURORA_CAMPUS_ID, b.name, b.code, b.cat, desc, b.lat, b.lng, source, status, b.verified);
 
     db.prepare(
       `INSERT OR IGNORE INTO campus_places
          (id, campus_id, building_id, name, category, description, latitude, longitude, data_source, verification_status, verified)
-       VALUES (?, ?, ?, ?, ?, 'Demonstration-only campus landmark', ?, ?, 'demonstration_only', 'demonstration_only', 0)`
-    ).run(b.id, AURORA_CAMPUS_ID, b.id, b.name, b.cat, b.lat, b.lng);
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(b.id, AURORA_CAMPUS_ID, b.id, b.name, b.cat, desc, b.lat, b.lng, source, status, b.verified);
   }
 
   const demoNodes = [
-    { id: "55555555-5555-4555-8555-555555555001", label: "Main Gate Entry", lat: 17.5091, lng: 78.8892, type: "GATE", bId: "44444444-4444-4444-8444-444444444001", acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555002", label: "Central Quad Junction", lat: 17.5097, lng: 78.8896, type: "INTERSECTION", bId: null, acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555003", label: "Academic Block A Ramp", lat: 17.5100, lng: 78.8898, type: "RAMP", bId: "44444444-4444-4444-8444-444444444002", acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555004", label: "Academic Block A Stairs", lat: 17.5101, lng: 78.8900, type: "STAIRS", bId: "44444444-4444-4444-8444-444444444002", acc: 0 },
-    { id: "55555555-5555-4555-8555-555555555005", label: "Central Library Entrance", lat: 17.5105, lng: 78.8902, type: "QR_CHECKPOINT", bId: "44444444-4444-4444-8444-444444444003", acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555006", label: "Cafeteria Plaza", lat: 17.5099, lng: 78.8908, type: "QR_CHECKPOINT", bId: "44444444-4444-4444-8444-444444444004", acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555007", label: "Innovation Labs Entrance", lat: 17.5107, lng: 78.8894, type: "ENTRANCE", bId: "44444444-4444-4444-8444-444444444005", acc: 1 },
-    { id: "55555555-5555-4555-8555-555555555008", label: "Hostel & Health Walkway", lat: 17.5112, lng: 78.8907, type: "ENTRANCE", bId: "44444444-4444-4444-8444-444444444006", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555001", label: "AEC College Rte Gate", lat: 17.53825, lng: 78.91785, type: "GATE", bId: "44444444-4444-4444-8444-444444444001", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555002", label: "East Quad Road Junction", lat: 17.53885, lng: 78.91755, type: "INTERSECTION", bId: null, acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555003", label: "Main Building Ramp", lat: 17.5390768, lng: 78.9169954, type: "RAMP", bId: "44444444-4444-4444-8444-444444444002", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555004", label: "Main Courtyard Stairs", lat: 17.53912, lng: 78.91712, type: "STAIRS", bId: "44444444-4444-4444-8444-444444444002", acc: 0 },
+    { id: "55555555-5555-4555-8555-555555555005", label: "Central Library Entrance", lat: 17.53928, lng: 78.91635, type: "QR_CHECKPOINT", bId: "44444444-4444-4444-8444-444444444003", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555006", label: "Cafeteria Plaza", lat: 17.53915, lng: 78.91765, type: "QR_CHECKPOINT", bId: "44444444-4444-4444-8444-444444444004", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555007", label: "North Campus Loop", lat: 17.53965, lng: 78.91775, type: "ENTRANCE", bId: "44444444-4444-4444-8444-444444444005", acc: 1 },
+    { id: "55555555-5555-4555-8555-555555555008", label: "Aroura College Trail Way", lat: 17.53835, lng: 78.91675, type: "ENTRANCE", bId: "44444444-4444-4444-8444-444444444006", acc: 1 },
   ];
 
   for (const n of demoNodes) {
@@ -307,7 +312,7 @@ async function seedFullPlatform(opts: { resetDemoOnly: boolean }): Promise<void>
      VALUES (?, ?, ?, 'LOST', 'Black Leather Wallet [DEMO]', 'Wallet / Purse',
              'Black leather bi-fold wallet lost near the Central Library study tables around 10:15 AM.',
              'WildHorn', 'Black', 'Silver', 'Small metallic clasp on side', ?, 'image/jpeg',
-             '44444444-4444-4444-8444-444444444003', 'Central Library (Demo)', 17.5105, 78.8902, ?, 1, 1, 'OPEN')`
+             '44444444-4444-4444-8444-444444444003', 'Central Library Wing (Demo)', 17.53928, 78.91635, ?, 1, 1, 'OPEN')`
   ).run(demoLostId, DEMO_LOST_USER_ID, AURORA_CAMPUS_ID, lostImgPath, lostTime);
 
   const secret = hashPrivateAnswer("metro card");
@@ -323,7 +328,7 @@ async function seedFullPlatform(opts: { resetDemoOnly: boolean }): Promise<void>
      VALUES (?, ?, ?, 'FOUND', 'Dark Bi-Fold Purse / Wallet [DEMO]', 'Wallet / Purse',
              'Dark black leather wallet found near Campus Cafeteria counter around 10:42 AM with silver metal corner.',
              'WildHorn', 'Black', 'Dark Grey', 'Silver metal corner edge', ?, 'image/jpeg',
-             '44444444-4444-4444-8444-444444444004', 'Campus Cafeteria (Demo)', 17.5099, 78.8908, ?, 1, 1, 'OPEN')`
+             '44444444-4444-4444-8444-444444444004', 'Campus Cafeteria & Quad (Demo)', 17.53915, 78.91765, ?, 1, 1, 'OPEN')`
   ).run(demoFoundId, DEMO_FOUND_USER_ID, AURORA_CAMPUS_ID, foundImgPath, foundTime);
 
   // Run the real autonomous 6-agent investigation pipeline on the demo items

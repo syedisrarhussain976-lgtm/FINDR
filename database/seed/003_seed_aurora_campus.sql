@@ -8,16 +8,16 @@ INSERT INTO campuses (id, code, name, city, district, state, country, pin_code, 
 VALUES (
   '11111111-1111-4111-8111-111111111111',
   'AURORA_BHONGIR',
-  'Aurora University, Bhongir Campus',
+  'Aurora Deemed University, Bhuvanagiri (Bhongir Campus)',
   'Bhongir',
   'Yadadri Bhuvanagiri',
   'Telangana',
   'India',
   '508116',
-  17.5100,
-  78.8900,
-  FALSE,
-  '^[A-Z0-9]{6,20}$',
+  17.5390768,
+  78.9169954,
+  TRUE,
+  '^\d{2,3}U\d[A-Z]\d{4}$',
   'Asia/Kolkata'
 )
 ON CONFLICT (code) DO NOTHING;

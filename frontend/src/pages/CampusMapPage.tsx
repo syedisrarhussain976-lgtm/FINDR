@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
+  Accessibility,
   AlertTriangle,
   Compass,
   Crosshair,
+  LocateFixed,
   Navigation,
   QrCode,
   Route,
   Square,
-  Accessibility,
 } from "lucide-react";
 import { AURORA_PROVISIONAL_CENTER, CampusMapCanvas } from "../components/CampusMapCanvas";
 import { MapDataBadge } from "../components/Badges";
@@ -53,11 +54,13 @@ export function CampusMapPage() {
   const [includeDemoData, setIncludeDemoData] = useState(true);
   const [accessibleOnly, setAccessibleOnly] = useState(false);
 
-  const [originLat, setOriginLat] = useState(17.5091);
-  const [originLng, setOriginLng] = useState(78.8892);
-  const [destLat, setDestLat] = useState<number>(navState.destLat ?? 17.5105);
-  const [destLng, setDestLng] = useState<number>(navState.destLng ?? 78.8902);
-  const [destLabel, setDestLabel] = useState<string>(navState.destLabel ?? "Central Library (Demo)");
+  const [originLat, setOriginLat] = useState(17.53825);
+  const [originLng, setOriginLng] = useState(78.91785);
+  const [destLat, setDestLat] = useState<number>(navState.destLat ?? 17.5390768);
+  const [destLng, setDestLng] = useState<number>(navState.destLng ?? 78.9169954);
+  const [destLabel, setDestLabel] = useState<string>(
+    navState.destLabel ?? "Aurora Deemed University, Bhuvanagiri"
+  );
 
   const [routes, setRoutes] = useState<ComputedRoute[]>([]);
   const [selectedRouteIndex, setSelectedRouteIndex] = useState(0);
@@ -66,7 +69,8 @@ export function CampusMapPage() {
 
   // Live GPS Tracking state
   const [gpsActive, setGpsActive] = useState(false);
-  const [gpsPos, setGpsPos] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  const [gpsFetching, setGpsFetching] = useState(false);
+  const [gpsPos, setGpsPos] = useState<{ lat: number; lng: number; accuracy: number; updatedAt: string } | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>(AURORA_PROVISIONAL_CENTER);
   const [deviationNotice, setDeviationNotice] = useState<string | null>(null);
@@ -94,8 +98,44 @@ export function CampusMapPage() {
       .catch(() => {});
   }, [includeDemoData]);
 
-  // Clean up GPS watcher on unmount
+  // Automatically fetch user's real-time location on mount & clean up watcher on unmount
+  const fetchRealTimeLocationOnce = (recenterToUser = false) => {
+    if (!("geolocation" in navigator)) {
+      setGpsError("Browser Geolocation API is unavailable.");
+      return;
+    }
+    setGpsFetching(true);
+    setGpsError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const next = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+          updatedAt: new Date().toLocaleTimeString(),
+        };
+        setGpsPos(next);
+        setOriginLat(next.lat);
+        setOriginLng(next.lng);
+        if (recenterToUser) {
+          setMapCenter([next.lat, next.lng]);
+        }
+        setGpsFetching(false);
+      },
+      (err) => {
+        setGpsError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission denied. Allow browser location to fetch your real-time GPS coordinates."
+            : `Real-time GPS unavailable: ${err.message}`
+        );
+        setGpsFetching(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
+
   useEffect(() => {
+    fetchRealTimeLocationOnce(false);
     return () => {
       if (watchIdRef.current !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchIdRef.current);
@@ -149,7 +189,7 @@ export function CampusMapPage() {
         const lng = pos.coords.longitude;
         const accuracy = pos.coords.accuracy;
 
-        setGpsPos({ lat, lng, accuracy });
+        setGpsPos({ lat, lng, accuracy, updatedAt: new Date().toLocaleTimeString() });
         setOriginLat(lat);
         setOriginLng(lng);
 
@@ -159,7 +199,6 @@ export function CampusMapPage() {
           setGpsError(null);
         }
 
-        // Route deviation check (>35m away from current route polyline nodes)
         if (activeRoute && activeRoute.coordinates.length >= 2) {
           const distFromRoute = minDistanceToPolylineMeters(lat, lng, activeRoute.coordinates);
           if (distFromRoute > 35 && distFromRoute < 3000) {
@@ -178,7 +217,7 @@ export function CampusMapPage() {
         );
         setGpsActive(false);
       },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
     );
   };
 
@@ -216,13 +255,17 @@ export function CampusMapPage() {
       p.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const distanceToCampusMeters = gpsPos
+    ? Math.round(haversineMeters(gpsPos.lat, gpsPos.lng, 17.5390768, 78.9169954))
+    : null;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-white">Aurora University Campus Map &amp; Live Navigation</h1>
+          <h1 className="text-2xl font-bold text-white">Aurora Deemed University, Bhuvanagiri — Campus Map</h1>
           <p className="text-sm text-slate-400">
-            Bhongir Campus, Telangana • A* pedestrian &amp; wheelchair-accessible routing
+            Coordinates: <span className="font-mono text-slate-300">17.5390768, 78.9169954</span> • Real-time GPS &amp; A* pedestrian routing
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -239,13 +282,60 @@ export function CampusMapPage() {
         </div>
       </div>
 
+      {/* Real-Time Location Status Bar */}
+      <div className="glass-card flex flex-col justify-between gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3 text-xs">
+          <LocateFixed className={`h-4 w-4 shrink-0 ${gpsPos ? "text-blue-400" : "text-amber-400"}`} />
+          {gpsPos ? (
+            <div>
+              <span className="font-semibold text-white">Real-Time GPS Active: </span>
+              <span className="font-mono text-blue-300">
+                {gpsPos.lat.toFixed(6)}, {gpsPos.lng.toFixed(6)}
+              </span>
+              <span className="ml-2 text-slate-400">
+                (±{Math.round(gpsPos.accuracy)}m • Updated {gpsPos.updatedAt}
+                {distanceToCampusMeters !== null
+                  ? ` • ${
+                      distanceToCampusMeters > 1000
+                        ? `${(distanceToCampusMeters / 1000).toFixed(2)} km`
+                        : `${distanceToCampusMeters} m`
+                    } from Aurora Bhuvanagiri`
+                  : ""}
+                )
+              </span>
+            </div>
+          ) : (
+            <span className="text-slate-300">
+              {gpsFetching ? "Fetching your real-time GPS location..." : "Real-time location not locked yet."}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => fetchRealTimeLocationOnce(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-600/30"
+          >
+            <Crosshair className="h-3.5 w-3.5" />
+            Fetch Live Location
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapCenter(AURORA_PROVISIONAL_CENTER)}
+            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
+          >
+            Focus Aurora Campus
+          </button>
+        </div>
+      </div>
+
       {!hasVerifiedGraph && (
         <div className="flex items-start gap-2.5 rounded-xl border border-violet-500/30 bg-violet-950/35 px-4 py-3 text-xs text-violet-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
           <span>
-            <strong>Provisional Campus Reference:</strong> Official Aurora Bhongir buildings and paths have not
-            yet been physically surveyed &amp; verified by an administrator. Clearly labelled{" "}
-            <strong>Demonstration Data</strong> is active so you can test live A* routing.
+            <strong>Aurora University Pin Verified (Google Maps):</strong> Internal campus walking edges are currently using{" "}
+            <strong>Demonstration Data</strong> aligned to <code className="text-violet-100">17.5390768, 78.9169954</code> until physical walkway survey verification is published in Admin Map Editor.
           </span>
         </div>
       )}
@@ -267,7 +357,7 @@ export function CampusMapPage() {
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white"
             />
 
-            <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+            <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
               {filteredPlaces.map((p) => (
                 <button
                   key={p.id}
@@ -317,7 +407,7 @@ export function CampusMapPage() {
                   className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500"
                 >
                   <Navigation className="h-3.5 w-3.5" />
-                  Start Live GPS
+                  Track Live GPS
                 </button>
               ) : (
                 <button
@@ -330,17 +420,6 @@ export function CampusMapPage() {
                 </button>
               )}
             </div>
-
-            {gpsPos && (
-              <button
-                type="button"
-                onClick={() => setMapCenter([gpsPos.lat, gpsPos.lng])}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 py-1.5 text-xs text-slate-300 hover:text-white"
-              >
-                <Crosshair className="h-3.5 w-3.5 text-blue-400" />
-                Recenter on My GPS (±{Math.round(gpsPos.accuracy)}m)
-              </button>
-            )}
 
             {gpsError && (
               <p className="rounded-lg bg-amber-950/50 p-2.5 text-[11px] text-amber-200">{gpsError}</p>
@@ -387,8 +466,9 @@ export function CampusMapPage() {
         {/* Map & Turn-by-Turn Directions */}
         <div className="space-y-4 lg:col-span-2">
           <CampusMapCanvas
-            heightClass="h-[440px]"
+            heightClass="h-[460px]"
             center={mapCenter}
+            zoom={18}
             buildings={buildings}
             nodes={nodes}
             edges={edges}
@@ -407,7 +487,7 @@ export function CampusMapPage() {
           />
 
           <p className="text-[11px] text-slate-500">
-            Tip: Click any building marker to set destination, or click anywhere on the map to move your starting pin ({originLat.toFixed(5)}, {originLng.toFixed(5)}).
+            Tip: Switch between <strong>Google Map</strong>, <strong>Satellite</strong>, and <strong>OpenStreetMap</strong> at top-right of the map. Click any building to set destination, or click anywhere on the map to adjust start ({originLat.toFixed(5)}, {originLng.toFixed(5)}).
           </p>
 
           {routeWarning && (

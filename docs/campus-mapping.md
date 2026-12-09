@@ -3,7 +3,8 @@
 ## 1. Geographic Integrity Policy
 
 FINDR does **not** fabricate building footprints or pedestrian walkways as surveyed reality.
-- **Provisional Campus Center**: `17.5100° N, 78.8900° E` (Bommaipally / Raigiri area, Bhongir, Yadadri Bhuvanagiri District, Telangana `508116`).
+- **Verified Reference Center (Google Maps)**: `17.5390768° N, 78.9169954° E` (Aurora Deemed University, Bhuvanagiri / Bhongir, Yadadri Bhuvanagiri District, Telangana `508116`).
+- **Google Maps Reference**: https://www.google.com/maps/@17.5390768,78.9169954,17.6z
 - **Verification States**:
   - `verified`: Physically surveyed GPS points/paths approved by a campus administrator. Used for live student navigation.
   - `pending`: Newly imported GeoJSON or admin-digitized features awaiting verification.

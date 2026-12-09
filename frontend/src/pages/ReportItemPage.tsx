@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  LocateFixed,
   Lock,
   MapPin,
   Sparkles,
@@ -54,6 +55,28 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
   const [selectedPlaceId, setSelectedPlaceId] = useState("");
   const [areaLabel, setAreaLabel] = useState("Central Library (Demo)");
   const [coords, setCoords] = useState<[number, number]>(AURORA_PROVISIONAL_CENTER);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+
+  const snapToLiveGps = () => {
+    if (!("geolocation" in navigator)) {
+      setGpsStatus("Geolocation unavailable in this browser.");
+      return;
+    }
+    setGpsStatus("Fetching live GPS...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords([
+          Number(pos.coords.latitude.toFixed(6)),
+          Number(pos.coords.longitude.toFixed(6)),
+        ]);
+        setAreaLabel("Live GPS Location");
+        setSelectedPlaceId("");
+        setGpsStatus(`Locked (±${Math.round(pos.coords.accuracy)}m)`);
+      },
+      (err) => setGpsStatus(`GPS failed: ${err.message}`),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   // Step 3: Private Verification (LOST) / Availability (FOUND)
   const [privateQuestion, setPrivateQuestion] = useState("");
@@ -417,13 +440,23 @@ export function ReportItemPage({ mode }: { mode: "LOST" | "FOUND" }) {
             </div>
 
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                <MapPin className="h-3.5 w-3.5 text-rose-400" />
-                Click anywhere on the Aurora Bhongir map to refine approximate coordinates:
-                <span className="font-mono text-slate-400">
-                  ({coords[0].toFixed(5)}, {coords[1].toFixed(5)})
-                </span>
-              </label>
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                  <MapPin className="h-3.5 w-3.5 text-rose-400" />
+                  Click anywhere on the Aurora Bhuvanagiri map to refine approximate coordinates:
+                  <span className="font-mono text-slate-400">
+                    ({coords[0].toFixed(5)}, {coords[1].toFixed(5)})
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={snapToLiveGps}
+                  className="inline-flex items-center gap-1 rounded-lg border border-blue-500/40 bg-blue-600/15 px-2.5 py-1 text-[11px] font-semibold text-blue-300 hover:bg-blue-600/25"
+                >
+                  <LocateFixed className="h-3.5 w-3.5" />
+                  {gpsStatus || "Use My Real-Time GPS"}
+                </button>
+              </div>
               <CampusMapCanvas
                 heightClass="h-[340px]"
                 center={coords}

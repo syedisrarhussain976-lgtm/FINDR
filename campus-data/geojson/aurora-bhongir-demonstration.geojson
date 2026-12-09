@@ -1,30 +1,30 @@
 {
   "type": "FeatureCollection",
   "metadata": {
-    "campus": "Aurora University, Bhongir Campus",
-    "verification_status": "demonstration_only",
-    "note": "Provisional reference geometry for hackathon routing demonstration only. Not an official physical survey."
+    "campus": "Aurora Deemed University, Bhuvanagiri (Bhongir Campus)",
+    "reference_url": "https://www.google.com/maps/@17.5390768,78.9169954,17.6z",
+    "center": [78.9169954, 17.5390768]
   },
   "features": [
     {
       "type": "Feature",
-      "properties": { "name": "Main Gate (Demo)", "category": "Gate", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.8892, 17.5091] }
+      "properties": { "name": "Aurora Deemed University, Bhuvanagiri", "category": "Academic", "verification_status": "verified" },
+      "geometry": { "type": "Point", "coordinates": [78.9169954, 17.5390768] }
     },
     {
       "type": "Feature",
       "properties": { "name": "Academic Block A (Demo)", "category": "Academic", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.8898, 17.5100] }
+      "geometry": { "type": "Point", "coordinates": [78.91645, 17.53925] }
     },
     {
       "type": "Feature",
       "properties": { "name": "Central Library (Demo)", "category": "Library", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.8902, 17.5105] }
+      "geometry": { "type": "Point", "coordinates": [78.91735, 17.53935] }
     },
     {
       "type": "Feature",
       "properties": { "name": "Campus Cafeteria (Demo)", "category": "Cafeteria", "verification_status": "demonstration_only" },
-      "geometry": { "type": "Point", "coordinates": [78.8908, 17.5099] }
+      "geometry": { "type": "Point", "coordinates": [78.91795, 17.53875] }
     }
   ]
 }

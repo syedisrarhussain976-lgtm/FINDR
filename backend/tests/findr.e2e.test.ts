@@ -369,10 +369,10 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
         .post("/api/campus/route")
         .set("Authorization", `Bearer ${lostOwnerToken}`)
         .send({
-          originLat: 17.5091,
-          originLng: 78.8892,
-          destinationLat: 17.5105,
-          destinationLng: 78.8902,
+          originLat: 17.53825,
+          originLng: 78.91785,
+          destinationLat: 17.53928,
+          destinationLng: 78.91635,
           includeDemoData: false,
         });
       assert.equal(strictRes.status, 400);
@@ -382,10 +382,10 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
         .post("/api/campus/route")
         .set("Authorization", `Bearer ${lostOwnerToken}`)
         .send({
-          originLat: 17.5091,
-          originLng: 78.8892,
-          destinationLat: 17.5105,
-          destinationLng: 78.8902,
+          originLat: 17.53825,
+          originLng: 78.91785,
+          destinationLat: 17.53928,
+          destinationLng: 78.91635,
           accessibleOnly: true,
           includeDemoData: true,
         });
@@ -401,7 +401,7 @@ describe("FINDR Full-Stack Backend & Security Test Suite", () => {
         .set("Authorization", `Bearer ${lostOwnerToken}`)
         .send({ token: "QR-DEMO-LIB-01" });
       assert.equal(qrOk.status, 200);
-      assert.equal(qrOk.body.checkpoint.latitude, 17.5105);
+      assert.equal(qrOk.body.checkpoint.latitude, 17.53928);
 
       const qrBad = await request(app)
         .post("/api/campus/qr-checkin")
